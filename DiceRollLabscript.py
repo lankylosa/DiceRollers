@@ -1,6 +1,6 @@
 import matplotlib.pyplot as plt
 from collections import defaultdict
-
+import math
 class Dice:
     """
     A class that represents a single die with defined face labels or face count.
@@ -103,27 +103,56 @@ class RollAnalyser:
     Args:
         dice_roll (DiceRoll): A DiceRoll instance to analyse.
     """
-    def __init__(self, dice_roll):
-        self.dice_roll = dice_roll
-        self.outcome_counts = self._compute_outcome_counts()
+    def __init__(self, dice_roll: DiceRoll):
+        self.roll = dice_roll
 
-    def _compute_outcome_counts(self):
+    def calc_roll_histogram(self) -> dict[int, int]:
         """
         Computes how many ways each outcome total can be achieved.
         Returns:
-            dict: A dictionary mapping each outcome total to its frequency count.
+            dict[int, int]: A dictionary mapping each outcome total to its frequency count.
         """
         outcome_counts = defaultdict(int)
-        for total, combo in self.dice_roll.possible_outcomes():
+        for total, combo in self.roll.possible_outcomes():
             outcome_counts[total] += 1
         return dict(sorted(outcome_counts.items()))
 
-    def plot_histogram(self):
+    def calc_roll_average(self) -> float:
+        """
+        Calculates the average outcome across all possible outcomes.
+        Returns:
+            float: The mean outcome value.
+        """
+        histogram = self.calc_roll_histogram()
+        total_outcomes = sum(histogram.values())
+        weighted_sum = sum(outcome * count for outcome, count in histogram.items())
+        return weighted_sum / total_outcomes
+
+    def calc_roll_std(self) -> float:
+        """
+        Calculates the standard deviation across all possible outcomes.
+        Returns:
+            float: The standard deviation of outcome values.
+        """
+        histogram = self.calc_roll_histogram()
+        total_outcomes = sum(histogram.values())
+        mean = self.calc_roll_average()
+        variance = sum(count * (outcome - mean) ** 2
+                       for outcome, count in histogram.items()) / total_outcomes
+        return math.sqrt(variance)
+
+    def plot_histogram(self, histogram: dict[int, int] | None = None) -> None:
         """
         Plots the outcome frequency distribution as a bar chart.
+        Args:
+            histogram (dict[int, int] | None): A precomputed histogram to plot.
+                If None, computes it automatically.
         """
-        totals = list(self.outcome_counts.keys())
-        counts = list(self.outcome_counts.values())
+        if histogram is None:
+            histogram = self.calc_roll_histogram()
+
+        totals = list(histogram.keys())
+        counts = list(histogram.values())
 
         plt.figure(figsize=(10, 6))
         plt.bar(totals, counts, color='steelblue', edgecolor='black', width=0.8)
@@ -134,11 +163,14 @@ class RollAnalyser:
         plt.tight_layout()
         plt.show()
 
-roll = DiceRoll([(Dice(4), 2)])
+roll = DiceRoll([(Dice(6), 2)])   # 4d4
 analyser = RollAnalyser(roll)
 
-print(analyser.outcome_counts)
+print(analyser.calc_roll_histogram())
+
+print(analyser.calc_roll_average())
+
+print(analyser.calc_roll_std())
 
 analyser.plot_histogram()
-
 
