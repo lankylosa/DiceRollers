@@ -74,6 +74,23 @@ class DiceRoll:
                 individual_rolls.append(total)
         return total + self.modifier , individual_rolls
 
-
-
+    def possible_outcomes(self):
+        """
+        Calculates all possible outcomes of rolling the dice with their respective counts and modifier.
+    
+        Returns:
+        List[Tuple[int, List[int]]]: A list of all possible total outcomes and their corresponding individual rolls.
+        """
+        allrolls = []
+        from itertools import product
+        for die, count in zip(self.dice, self.count):
+            allrolls.append(list(product(die.face_labels, repeat=count)))
+        print(allrolls)
+        possible_outcomes = []
+        for rolls in allrolls:
+            for combo in rolls:
+                combinations = sum(combo) + self.modifier
+                possible_outcomes.append((combinations, combo))
+            
+        return possible_outcomes
 
