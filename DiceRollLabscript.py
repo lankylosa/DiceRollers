@@ -1,3 +1,6 @@
+import matplotlib.pyplot as plt
+from collections import defaultdict
+
 class Dice:
     """
     A class that represents a single die with defined face labels or face count.
@@ -93,4 +96,49 @@ class DiceRoll:
                 possible_outcomes.append((combinations, combo))
             
         return possible_outcomes
+
+class RollAnalyser:
+    """
+    Analyses a DiceRoll instance to compute outcome frequencies and plot histograms.
+    Args:
+        dice_roll (DiceRoll): A DiceRoll instance to analyse.
+    """
+    def __init__(self, dice_roll):
+        self.dice_roll = dice_roll
+        self.outcome_counts = self._compute_outcome_counts()
+
+    def _compute_outcome_counts(self):
+        """
+        Computes how many ways each outcome total can be achieved.
+        Returns:
+            dict: A dictionary mapping each outcome total to its frequency count.
+        """
+        outcome_counts = defaultdict(int)
+        for total, combo in self.dice_roll.possible_outcomes():
+            outcome_counts[total] += 1
+        return dict(sorted(outcome_counts.items()))
+
+    def plot_histogram(self):
+        """
+        Plots the outcome frequency distribution as a bar chart.
+        """
+        totals = list(self.outcome_counts.keys())
+        counts = list(self.outcome_counts.values())
+
+        plt.figure(figsize=(10, 6))
+        plt.bar(totals, counts, color='steelblue', edgecolor='black', width=0.8)
+        plt.xlabel('Outcome Total')
+        plt.ylabel('Number of Ways')
+        plt.title('Outcome Distribution')
+        plt.xticks(totals)
+        plt.tight_layout()
+        plt.show()
+
+roll = DiceRoll([(Dice(4), 2)])
+analyser = RollAnalyser(roll)
+
+print(analyser.outcome_counts)
+
+analyser.plot_histogram()
+
 
